@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RR4-Leitungstest · S2 Ground Box</title>
+<meta name="description" content="RR4-Leitungstest (Phase P1a): welche DTR/RTS-Zustände der RR4 verträgt und ob er von sich aus Daten sendet">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4f5f7">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="./lab.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><strong>RR4-Leitungstest</strong><span>S2 Ground Box · Phase P1a · Steuerleitungen DTR/RTS und Datenfluss</span></div>
+    <div class="right">
+      <img src="../img/logo.png" alt="Wicki Partners Ballonteam">
+      <div class="tools"><span class="pill sm" id="connPill"><span class="dot x"></span>nicht verbunden</span></div>
+      <span class="version" id="version"></span>
+    </div>
+  </header>
+
+  <main class="page">
+    <noscript><div class="banner bad"><div class="body"><h3>JavaScript fehlt</h3><div class="sub">Die Testseite braucht Chrome oder Edge mit JavaScript.</div></div></div></noscript>
+    <div id="support"></div>
+
+    <div class="banner info" role="note">
+      <div class="body">
+        <h3>Worum es geht</h3>
+        <div class="sub">Die Seite öffnet den RR4 über USB und prüft zwei Dinge: welche Zustände der Steuerleitungen DTR und RTS er verträgt, ohne neu zu starten oder in den Download-Modus zu fallen, und ob er von sich aus Daten sendet. Alles, was ankommt, wird mit Zeitstempel als Hex und Text aufgezeichnet.</div>
+        <div class="sub"><strong>Die Seite schreibt nichts in den Flash des RR4 und sendet keine Flash- oder Bootloader-Befehle.</strong> Sie setzt nur die Leitungen und liest mit. Einzige Ausnahme ist Test 5: Er sendet die zwei reinen Abfragen <span class="mono">about</span> und <span class="mono">mac</span>.</div>
+        <ol>
+          <li>Vorbereitung abhaken, dann «RR4 wählen und öffnen».</li>
+          <li>Die Tests 1 bis 7 der Reihe nach starten. Jeder Test läuft von selbst ab; danach klickst Du an, wie sich der RR4 verhalten hat.</li>
+          <li>Am Schluss «Protokoll speichern» und die Datei im Chat an Claude schicken.</li>
+        </ol>
+        <div class="sub">Dauer etwa 10 bis 12 Minuten.</div>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <div class="col">
+        <section class="card" id="prep">
+          <h2>Vorbereitung</h2>
+          <label class="chk"><input type="checkbox" data-prep> Windsond Desktop ist geschlossen. Sonst belegt es den COM-Port, und Chrome kann ihn nicht öffnen.</label>
+          <label class="chk"><input type="checkbox" data-prep> Am Laptop steckt nur der RR4. Keine andere ESP32-Platine anschliessen, auch nicht die bestellte Brücke: Sie meldet sich mit derselben Kennung 303A:1001.</label>
+          <label class="chk"><input type="checkbox" data-prep> Die Antenne ist am RR4 angeschraubt.</label>
+          <label class="chk"><input type="checkbox" data-prep> Der RR4 ist eingeschaltet und per USB am Laptop. Merk Dir, wie die drei LEDs jetzt leuchten.</label>
+          <label class="chk"><input type="checkbox" data-prep> Die S2 liegt geladen bereit, aber noch ausgeschaltet. Sie kommt erst in Test 2 dazu.</label>
+          <div class="lab-actions">
+            <button class="btn primary big" type="button" id="btnConnect" disabled>RR4 wählen und öffnen</button>
+            <span class="small muted" id="prepHint">Erst alle fünf Punkte abhaken.</span>
+          </div>
+          <div class="small muted">Chrome zeigt danach ein Auswahlfenster. Wähle den Eintrag mit «COM» (beim letzten Mal COM10) und klicke «Verbinden».</div>
+        </section>
+
+        <div id="tests" class="col"></div>
+
+        <section class="card" id="summary">
+          <h2>Auswertung und Protokoll</h2>
+          <div class="table-wrap"><table id="sumTable"></table></div>
+          <label class="f">Bemerkungen (kommen mit ins Protokoll)
+            <textarea class="in lab-notes" id="notes" rows="3" placeholder="z. B. «Nach Test 7 blinkte die Status-LED rot»"></textarea>
+          </label>
+          <div class="lab-actions">
+            <button class="btn primary big" type="button" id="btnSave">Protokoll speichern</button>
+            <button class="btn" type="button" id="btnCopySum">Zusammenfassung kopieren</button>
+            <span class="small muted" id="saveHint"></span>
+          </div>
+          <div class="small muted">Die Datei landet im Download-Ordner. Schick sie danach im Chat an Claude (Büroklammer).</div>
+        </section>
+      </div>
+
+      <aside class="lab-side">
+        <section class="card tight" id="conn">
+          <h2>Verbindung</h2>
+          <div class="row"><span class="muted">Port</span><span class="val" id="portInfo">–</span></div>
+          <div class="row"><span class="muted">DTR</span><span id="dtrVal" class="val">–</span></div>
+          <div class="row"><span class="muted">RTS</span><span id="rtsVal" class="val">–</span></div>
+          <div class="row"><span class="muted">Zustand</span><span id="stateVal" class="val">–</span></div>
+          <div class="row"><span class="muted">Empfangen</span><span id="rxVal" class="val">0 B</span></div>
+          <div class="row"><span class="muted">Letzte Daten</span><span id="lastVal" class="val">–</span></div>
+          <div class="lab-actions">
+            <button class="btn sm" type="button" id="btnReconnect" disabled>Wieder verbinden</button>
+            <button class="btn sm" type="button" id="btnClose" disabled>Trennen</button>
+          </div>
+          <div class="small muted">Vor dem Schliessen der Seite immer «Trennen»: Dann geht der Port sicher in den Ruhezustand.</div>
+        </section>
+
+        <section class="card tight lab-recover">
+          <h2>RR4 zurückholen</h2>
+          <div class="small">Wenn der RR4 nicht mehr normal läuft (LEDs anders, keine Daten mehr, Download-Modus gemeldet):</div>
+          <ol class="lab-steps">
+            <li>USB-Kabel am Laptop abziehen.</li>
+            <li>RR4 am Schiebeschalter ausschalten, 5 Sekunden warten.</li>
+            <li>RR4 einschalten und warten, bis die LEDs wie gewohnt leuchten.</li>
+            <li>Kabel wieder einstecken.</li>
+            <li>Hier «Wieder verbinden» drücken.</li>
+          </ol>
+          <div class="small muted">Das Kabel zuerst abziehen, weil der Laptop den RR4 sonst womöglich weiter mit Strom versorgt und der Schalter allein ihn nicht neu startet.</div>
+        </section>
+
+        <section class="card tight">
+          <div class="card-head"><h2>Meldungen</h2><button class="btn xs" type="button" id="btnCopyMsgs">Kopieren</button></div>
+          <div id="msgs" class="lab-msgs"><div class="small muted">Noch keine Meldungen.</div></div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><h2>Rohdaten</h2>
+        <label class="chk small"><input type="checkbox" id="autoScroll" checked> automatisch mitscrollen</label>
+      </div>
+      <div class="small muted">Jede Zeile: Uhrzeit · Sekunden seit dem Laden · Art (RX empfangen, TX gesendet, SIG Leitung, EVT Ereignis) · Inhalt. Bei RX und TX steht darunter der Hex-Wert. Angezeigt werden die letzten 1'000 Einträge; die Datei enthält alles.</div>
+      <pre class="log lab-log" id="log"></pre>
+    </section>
+  </main>
+</div>
+<script type="module" src="./rr4-linetest.js"></script>
+</body>
+</html>

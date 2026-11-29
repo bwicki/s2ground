@@ -1,0 +1,52 @@
+/* Lab pages (lab/…): only what the app stylesheet css/app.css does not have. Tokens come from app.css. */
+
+.lab-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+.lab-side{position:sticky;top:12px;display:flex;flex-direction:column;gap:18px;min-width:0}
+@media (max-width:1100px){.lab-grid{grid-template-columns:1fr}.lab-side{position:static}}
+
+.lab-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lab-steps{margin:0;padding-left:20px;font-size:14px;line-height:1.5}
+.lab-recover{border-color:var(--warn-border);background:var(--warn-bg)}
+.lab-recover h2{color:var(--warn-text)}
+.lab-notes{min-height:84px;padding:10px 14px;resize:vertical}
+#prep .chk{align-items:flex-start;font-size:15px}
+#prep .chk input{margin-top:2px;flex:none}
+
+/* messages stay and can be selected and copied */
+.lab-msgs{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto}
+.lab-msgs .banner{padding:12px 14px;gap:10px;user-select:text}
+.lab-msgs .banner h3{font-size:15px}
+.lab-msgs .banner .sub{font-size:14px}
+.lab-msgs .banner svg.ic{width:22px;height:22px}
+
+/* test cards */
+.test .t-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.test .t-num{display:inline-flex;width:32px;height:32px;border-radius:50%;align-items:center;justify-content:center;border:1.5px solid #b8c2d0;font-family:var(--mono);font-weight:600;flex:none}
+.test .t-title{font-size:18px;font-weight:600;flex:1;min-width:200px}
+.test.running{border-color:var(--primary);box-shadow:0 0 0 2px #c9dcf7}
+.test.running .t-num{background:var(--amber-light);border-color:var(--amber-light)}
+.test.done .t-num{background:var(--green);border-color:var(--green);color:#fff}
+.test.risky .t-num{border-color:var(--red);color:var(--red)}
+.test.done.risky .t-num{background:var(--green);border-color:var(--green);color:#fff}
+.test .t-grid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;font-size:15px}
+.test .t-grid .k{padding-top:2px}
+.test .t-run{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.test .t-count{font-family:var(--mono);font-size:22px;font-weight:600;min-width:72px}
+.test .t-live{font-size:14px;color:var(--muted)}
+.test .t-result{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:10px;background:#f9fafb;border:1px solid var(--hair)}
+.test .t-result .r{font-size:15px}
+.test .obs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.test .obs .btn.on{background:var(--text);border-color:var(--text);color:#fff}
+.test .confirm-strip{margin:0}
+@media (max-width:700px){.test .t-grid{grid-template-columns:1fr}}
+
+.table-wrap{overflow-x:auto}
+#sumTable td,#sumTable th{font-size:14px;vertical-align:top}
+#sumTable td.mono{white-space:nowrap}
+
+pre.lab-log{max-height:480px;min-height:160px}
+pre.lab-log .e{display:block;padding-left:4ch;text-indent:-4ch;word-break:break-all}
+pre.lab-log .x{display:block;text-indent:0;color:#8fa3b8}
+pre.lab-log .e.SIG,pre.lab-log .e.EVT{color:#f6b03d}
+pre.lab-log .e.TX{color:#9fd8b4}
+pre.lab-log .e.ERR{color:#f3b2ab}

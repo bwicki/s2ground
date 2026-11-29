@@ -1,4 +1,4 @@
-# S2 Ground – s2ground.wicki.aero
+# S2 Ground – s2ground.wicki.aero (README-Stand 29.11.2026)
 
 Bodenstations-App für den Sondenstart mit Windsond S2 / Empfänger RR4 (Wicki Partners Ballonteam).
 Fünf Phasen: **Aufstieg planen · Sonde vorbereiten · Start-Checks · Aufstieg · Sonde bergen**.
@@ -26,6 +26,7 @@ eingerichtet. Jede Änderung, die auf GitHub im Zweig `main` landet, wird automa
 | `.github/workflows/tests.yml` | Automatische Tests bei jeder Änderung |
 | `tests/` | Automatische Tests |
 | `docs/` | Protokollspezifikation, Schnittstellenvertrag, Logo |
+| `lab/` | Labor-Seiten, nicht Teil der App, ohne Anmeldung: `rr4-leitungstest.html` (S2 Ground Box, Phase P1a, Abschnitt 8a) |
 | `design/` | Die freigegebenen Design-Boards |
 
 **Hosting – gleiches Muster wie ops.wicki.aero:** Die App ist eine statische Seite auf **GitHub Pages**
@@ -269,6 +270,22 @@ ist `CH-Rümlang`.
 | Chrome, Android-Pad | nein | Web Serial fehlt auf Android. Möglich wäre später ein WebUSB-Polyfill (USB-Seriell-Treiber in JavaScript) – **nur als Hinweis, nicht gebaut.** Bis dahin: Pad für Planung, Beobachtung und Bergung (QR-Code, Google Maps). |
 | Firefox / Safari | nein | Nur Simulation. |
 
+### 8a. RR4-Leitungstest (S2 Ground Box, Phase P1a)
+
+**https://s2ground.wicki.aero/lab/rr4-leitungstest.html** – eigene Testseite für das Seitenprojekt «S2 Ground Box»
+(autarke Funkbrücke am RR4). Sie öffnet den RR4 über Web Serial (Chrome/Edge am Windows-Laptop), setzt die
+Steuerleitungen DTR/RTS Zustand für Zustand und zeichnet alles, was ankommt, mit Zeitstempel als Hex und Text auf
+(Datei `RR4-Leitungstest_v<Version>_<Datum>_<Zeit>.txt`).
+
+* Sieben Tests, jeder auf eigenem Knopf mit Hinweis vorher: Mitlesen ohne/mit Sonde, Zustand B (DTR an/RTS aus,
+  wie Windsond), Zustand C (beide aus), die Abfragen `about`/`mac`, 3 min Dauerlauf (Keep-alive), zuletzt der
+  Neustart-Test mit Zustand D (DTR aus/RTS an).
+* Schreibt nichts in den Flash und sendet keine Flash- oder Bootloader-Befehle; senden kann sie nur `about` und `mac`.
+* Jede Leitungsänderung läuft in Einzelschritten, die den Neustart-Zustand D nur im Neustart-Test berühren
+  (Chrome setzt DTR und RTS nacheinander). Vor dem Schliessen geht der Port in den Ruhezustand C.
+* Code: `lab/rr4-leitungstest.html`, `lab/rr4-linetest.js` (Seite), `lab/rr4-linetest-core.js` (reine Hilfsfunktionen,
+  geprüft in `tests/lab-rr4-linetest.test.js`), `lab/lab.css`. Die App selbst ist davon nicht betroffen.
+
 ---
 
 ## 9. Dropbox-Ordner (Dateien je Aufstieg)
@@ -292,6 +309,7 @@ Die App schreibt pro Aufstieg drei Dateien, benannt `JJJJ-MM-TT_HHMM_<Sondennumm
 ```
 node --test tests/*.test.js tests/protocol/*.test.js   # Dateiformate, Planung, Koordinaten, Simulation, Protokoll, Worker-Helfer
 node tests/smoke.mjs                                   # Playwright: ganzer Ablauf inkl. Schnellstart in der Simulation, Screenshots in tests/shots/
+node tests/lab-rr4-smoke.mjs                           # Playwright: RR4-Leitungstest gegen einen simulierten RR4 (Abschnitt 8a)
 ```
 Lokal ausprobieren: irgendein statischer Webserver im Hauptverzeichnis (z. B. `npx serve -l 8080 .`) und
 `http://localhost:8080/?sim=1` öffnen – `localhost:8080` steht in der CORS-Liste des Workers.
@@ -324,6 +342,7 @@ dropsonde`, Anpassung in s2stueve (Profil von oben nach unten). Umsetzung nach F
 ## 12. Versionen
 
 Die Versionsnummer steht oben rechts unter den Knöpfen (`src/version.js`) und in den Aufstiegsdateien.
+Labor-Seiten (`lab/`) haben eigene Versionen und verändern die App-Version nicht: **RR4-Leitungstest v1.0** (29.11.2026).
 
 * **0.4** (21.11.2026) – Passwörter ab 4 Zeichen (kurze PINs); Hinweis zum Zurücksetzen des Masterpassworts (Abschnitt 6);
   «Benutzer hinzufügen» auf einer Zeile, unten ausgerichtet; **Passwort ändern** (eigener Name oben rechts) und
