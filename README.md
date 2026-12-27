@@ -1,4 +1,4 @@
-# S2 Ground – s2ground.wicki.aero (README-Stand 29.11.2026)
+# S2 Ground – s2ground.wicki.aero (README-Stand 27.12.2026)
 
 Bodenstations-App für den Sondenstart mit Windsond S2 / Empfänger RR4 (Wicki Partners Ballonteam).
 Fünf Phasen: **Aufstieg planen · Sonde vorbereiten · Start-Checks · Aufstieg · Sonde bergen**.
@@ -178,8 +178,8 @@ Beide Apps bleiben unabhängig (eigener Worker, eigene Daten). Einzige Verbindun
 in s2stueve fragt Zugangscode und Klarnamen ab (`POST /api/observer/login`), holt die laufenden Aufstiege
 (`GET /api/ascents?active=1`) und verbindet sich mit dem Live-Kanal (`/live/<id>`) – Telemetrie und Chat laufen
 dann direkt zwischen Bodenstation und s2stueve. Beobachter dürfen im Chat schreiben; Telemetrie oder
-Hardware-Befehle aus s2stueve weist der Worker ab. Die Anpassung von s2stueve (Follow-Modus mit Code + Klarname)
-ist ein eigener Schritt im Repo `bwicki/s2_stueve` – die Schnittstelle steht in `docs/INTERFACE.md` §4.
+Hardware-Befehle aus s2stueve weist der Worker ab. Der Follow-Modus in s2stueve (Code + Klarname)
+ist seit Oktober 2026 im Repo `bwicki/s2_stueve` umgesetzt – die Schnittstelle steht in `docs/INTERFACE.md` §4.
 
 ### 6c. WhatsApp-Benachrichtigung der Beobachter
 
@@ -247,7 +247,7 @@ Seite den Link «Command Center per WhatsApp benachrichtigen».
 * Optionen anhängen: `&speed=20` (20× schneller; auch über die Knöpfe im schwarzen Balken), `&fast=1`
   (GPS-Fix nach 3 s statt 25 s), `&lost=1` (Funk geht im Abstieg verloren → Variante «Position geschätzt»),
   `&seed=7` (anderer Zufall).
-* Ohne RR4-Unterstützung des Browsers (z. B. Firefox, Safari, Android) startet die App ebenfalls in der Simulation.
+* Ohne RR4-Unterstützung des Browsers (z. B. Firefox, Safari, ältere Android-Geräte) startet die App ebenfalls in der Simulation.
 
 ---
 
@@ -267,7 +267,7 @@ ist `CH-Rümlang`.
 | | Web Serial (RR4 am USB) | Bemerkung |
 |---|---|---|
 | Chrome / Edge, Windows-Laptop | **ja** | Empfohlen. Beim ersten «Verbinden» den COM-Port des RR4 wählen. |
-| Chrome, Android-Pad | nein | Web Serial fehlt auf Android. Möglich wäre später ein WebUSB-Polyfill (USB-Seriell-Treiber in JavaScript) – **nur als Hinweis, nicht gebaut.** Bis dahin: Pad für Planung, Beobachtung und Bergung (QR-Code, Google Maps). |
+| Chrome ab 148, Android-Pad | **ungetestet** | Chrome für Android bietet Web Serial seit Version 148 (Mai 2026), laut Chromium-Entwicklern voraussichtlich erst ab Android 17 und nur auf Geräten, die serielle USB-Anschlüsse freigeben. Mit dem RR4 noch nicht geprüft: Pad per USB-C-Kabel anschliessen und «Verbinden» versuchen; erscheint kein Gerät, bleibt das Pad für Planung, Beobachtung und Bergung (QR-Code, Google Maps). |
 | Firefox / Safari | nein | Nur Simulation. |
 
 ### 8a. RR4-Leitungstest (S2 Ground Box, Phase P1a)
@@ -331,7 +331,6 @@ Lokal ausprobieren: irgendein statischer Webserver im Hauptverzeichnis (z. B. `n
 * **Dropsonde/Abwurf** ist vorbereitet, aber nicht getestet.
 * Karten (OpenStreetMap, Esri) und QR-Code-Bibliothek werden von cdnjs/OSM geladen – im Feld braucht es Internet.
 * **WhatsApp Stufe 2** (automatischer Versand) wartet auf Meta-Business-Konto und genehmigte Vorlage (Abschnitt 6c).
-* **s2stueve Follow-Modus** muss auf Code + Klarname umgestellt werden (eigenes Repo).
 
 ## 11a. Dropsonde S2H3-D (geplant)
 
